@@ -17,7 +17,7 @@
   },
   "exclude": ["**/_fresh/*"],
   "imports": {
-    "$fresh/": "https://deno.land/x/fresh@1.6.8/",
+    "$fresh/": "https://deno.land/x/fresh@1.7.3/",
     "preact": "https://esm.sh/preact@10.19.6",
     "preact/": "https://esm.sh/preact@10.19.6/",
     "preact-render-to-string": "https://esm.sh/*preact-render-to-string@6.2.2",
@@ -28,7 +28,7 @@
     "$std/": "https://deno.land/std@0.216.0/",
     "drizzle-orm": "https://esm.sh/drizzle-orm@0.29.0",
     "drizzle-orm/": "https://esm.sh/drizzle-orm@0.29.0/",
-    "@neondatabase/serverless": "https://esm.sh/@neondatabase/serverless@0.6.0",
+    "@neondatabase/serverless": "https://esm.sh/@neondatabase/serverless@0.9.0",
     "ws": "https://esm.sh/ws@8.16.0",
     "bcrypt": "https://esm.sh/bcrypt@5.1.1",
     "@shared/": "./shared/",

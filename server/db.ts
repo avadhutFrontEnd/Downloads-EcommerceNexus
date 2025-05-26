@@ -1,7 +1,9 @@
-import { Client } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
-import { drizzle } from "https://esm.sh/drizzle-orm@0.29.0/postgres-js";
-import postgres from "https://esm.sh/postgres@3.4.3";
+import { Pool, neonConfig } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-serverless';
 import * as schema from "../shared/schema.ts";
+
+// Configure WebSocket for Neon
+neonConfig.webSocketConstructor = WebSocket;
 
 const databaseUrl = Deno.env.get("DATABASE_URL");
 if (!databaseUrl) {
@@ -10,5 +12,5 @@ if (!databaseUrl) {
   );
 }
 
-const sql = postgres(databaseUrl);
-export const db = drizzle(sql, { schema });
+export const pool = new Pool({ connectionString: databaseUrl });
+export const db = drizzle(pool, { schema });
