@@ -22,11 +22,11 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A simple_server.ts"
+args = "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A simple_ecommerce.ts"
 waitForPort = 5000
 
 [deployment]
-run = ["sh", "-c", "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A simple_server.ts"]
+run = ["sh", "-c", "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A simple_ecommerce.ts"]
 
 [[ports]]
 localPort = 5000
