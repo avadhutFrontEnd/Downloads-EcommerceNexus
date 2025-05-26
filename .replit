@@ -1,0 +1,29 @@
+modules = ["deno"]
+
+[nix]
+channel = "stable-24_05"
+packages = ["unzip"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "E-commerce Cart Service"
+
+[[workflows.workflow]]
+name = "E-commerce Cart Service"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno task start"
+waitForPort = 5000
+
+[deployment]
+run = ["sh", "-c", "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno task start"]

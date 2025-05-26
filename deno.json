@@ -1,0 +1,45 @@
+{
+  "lock": false,
+  "tasks": {
+    "check": "deno fmt --check && deno lint && deno check **/*.ts && deno check **/*.tsx",
+    "cli": "echo \"import '\\$fresh/src/dev/cli.ts'\" | deno run --unstable -A -",
+    "manifest": "deno task cli manifest $(pwd)",
+    "start": "deno run -A --watch=static/,routes/ main.ts",
+    "build": "deno run -A dev.ts build",
+    "preview": "deno run -A main.ts",
+    "update": "deno run -A -r https://fresh.deno.dev/update .",
+    "db:push": "deno run -A --unstable scripts/migrate.ts"
+  },
+  "lint": {
+    "rules": {
+      "tags": ["fresh", "recommended"]
+    }
+  },
+  "exclude": ["**/_fresh/*"],
+  "imports": {
+    "$fresh/": "https://deno.land/x/fresh@1.6.8/",
+    "preact": "https://esm.sh/preact@10.19.6",
+    "preact/": "https://esm.sh/preact@10.19.6/",
+    "preact-render-to-string": "https://esm.sh/*preact-render-to-string@6.2.2",
+    "@preact/signals": "https://esm.sh/*@preact/signals@1.2.2",
+    "@preact/signals-core": "https://esm.sh/*@preact/signals-core@1.5.1",
+    "twind": "https://esm.sh/twind@0.16.19",
+    "twind/": "https://esm.sh/twind@0.16.19/",
+    "$std/": "https://deno.land/std@0.216.0/",
+    "drizzle-orm": "https://esm.sh/drizzle-orm@0.29.0",
+    "drizzle-orm/": "https://esm.sh/drizzle-orm@0.29.0/",
+    "@neondatabase/serverless": "https://esm.sh/@neondatabase/serverless@0.6.0",
+    "ws": "https://esm.sh/ws@8.16.0",
+    "bcrypt": "https://esm.sh/bcrypt@5.1.1",
+    "@shared/": "./shared/",
+    "@components/": "./components/",
+    "@islands/": "./islands/",
+    "@utils/": "./utils/"
+  },
+  "compilerOptions": {
+    "allowJs": true,
+    "lib": ["deno.window"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+}
