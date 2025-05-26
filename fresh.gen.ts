@@ -25,9 +25,9 @@ import * as $CartManager from "./islands/CartManager.tsx";
 import * as $CheckoutForm from "./islands/CheckoutForm.tsx";
 import * as $CouponForm from "./islands/CouponForm.tsx";
 import * as $ProductCatalog from "./islands/ProductCatalog.tsx";
-import { type Manifest } from "$fresh/server.ts";
+import type { Manifest } from "$fresh/server.ts";
 
-const manifest: Manifest = {
+const manifest = {
   routes: {
     "./routes/_404.tsx": $_404,
     "./routes/_app.tsx": $_app,
@@ -56,6 +56,6 @@ const manifest: Manifest = {
     "./islands/ProductCatalog.tsx": $ProductCatalog,
   },
   baseUrl: import.meta.url,
-};
+} satisfies Manifest;
 
 export default manifest;
