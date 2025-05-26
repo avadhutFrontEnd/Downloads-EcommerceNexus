@@ -1,4 +1,4 @@
-modules = ["deno"]
+modules = ["deno", "postgresql-16"]
 
 [nix]
 channel = "stable-24_05"
@@ -22,11 +22,11 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A simple_ecommerce.ts"
+args = "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A complete_ecommerce_system.ts"
 waitForPort = 5000
 
 [deployment]
-run = ["sh", "-c", "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A simple_ecommerce.ts"]
+run = ["sh", "-c", "export PATH=\"/home/runner/.deno/bin:$PATH\" && deno run -A complete_ecommerce_system.ts"]
 
 [[ports]]
 localPort = 5000

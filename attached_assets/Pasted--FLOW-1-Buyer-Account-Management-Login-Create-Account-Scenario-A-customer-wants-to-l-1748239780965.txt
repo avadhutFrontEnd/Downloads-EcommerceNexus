@@ -1,0 +1,492 @@
+
+### FLOW 1: Buyer Account Management (Login & Create Account)
+
+#### Scenario: A customer wants to log in or create a new account
+
+**Entry Points:**
+* Customer clicks "Login" or "Sign Up" button (usually in the header/navigation).
+* During the "Add to Cart" process (if they are a guest and later decide to register or log in).
+* During checkout (if they are a guest and are prompted to log in or create an account before completing the purchase).
+
+**Step 1: Choose Action (Login or Create Account)**
+    * Customer sees options: "Log In" (for existing users) and "Create New Account" (for new users).
+
+**Step 2a: Login (for Existing Users)**
+    * Customer clicks "Log In."
+    * **System Response**: Presents a login form with fields for Email Address/Username and Password.
+    * Customer enters credentials and clicks "Submit."
+    * **Behind the scenes**:
+        * System authenticates credentials against the buyer database.
+        * ~~Checks for account status (active, locked, etc.).~~
+        * **If successful**:
+            * System retrieves user profile and associated data (e.g., persistent cart from other devices, past orders, saved addresses).
+            * Updates session state to logged-in.
+        * **If failed**:
+            * System provides an error message (e.g., "Invalid credentials," "Account locked").
+            * Offers options like "Forgot Password?"
+    * **System Response**:
+        * **On successful login**: Redirects to the homepage, previous page, or a personalized dashboard. Displays user's name/profile icon.
+        * **On failed login**: Stays on the login page with an error message.
+
+**Step 2b: Create New Account (for New Users)**
+    * Customer clicks "Create New Account."
+    * **System Response**: Presents a registration form with fields for:
+        * Full Name
+        * Email Address (must be unique)
+        * Password (with strength requirements, e.g., minimum length, special characters)
+        * Confirm Password
+        * Phone Number, 
+    * Customer fills in details and clicks "Register" or "Sign Up."
+    * **Behind the scenes**:
+        * System validates input (e.g., email format, password match, unique email check).
+        * Encrypts password.
+        * Creates a new buyer record in the database.
+        * **Optional**: Sends a verification email to the provided address (requires user to click a link to activate the account).
+        * Automatically logs the user in upon successful registration.
+    * **System Response**:
+        * **On successful registration**: Redirects to the homepage or a welcome page. Displays user's name/profile icon. If email/phone number verification is required, prompts user to check their  email/phone number.
+        * **On failed registration**: Stays on the registration page with specific error messages (e.g., "Email already registered," "Passwords do not match").
+
+**Step 3: Post-Login/Registration Experience**
+- During the "Add to Cart" process (if they are a guest and later decide to register or log in).
+* During checkout (if they are a guest and are prompted to log in or create an account before completing the purchase).
+	* **If a Guest Cart Existed (on the same device):**
+	    * **System Action**: The system intelligently merges the guest cart (from browser storage) with the user's persistent cart (from their account). If there are duplicate items, quantities might be combined or the system might prompt the user.
+	    * **System Response**: Updates the displayed cart to reflect the merged contents.
+	* **Persistent Cart for Registered Users:**
+	    * As described in "Flow 2: Buyer Shopping Experience - Step 4: Cart Persistence," the cart for a newly registered or logged-in user will now sync across all devices and remain active for 30 days.
+
+---
+### FLOW 2: Buyer Shopping Experience
+
+#### Scenario: A customer wants to buy products
+
+**Step 1: Discovering Products**
+	- Customer clicks on platform link and visits the platform
+	- Sees all available products with photos, prices, and descriptions
+	- Can filter by category, price range, or availability
+- **System Response**: Shows real-time inventory and current prices
+
+**Step 2: Adding Items to Cart**
+
+_First-Time Addition_
+	- Customer clicks "Add to Cart" on a product
+	- System automatically creates a new shopping cart
+- **Behind the scenes**: System checks if item is in stock, validates price, creates cart record
+- **System Response**: Recalculates totals, checks inventory for each item (checks inventor means reserves inventory temporarily i.e Update the inventory so that other Buyer will also get real time products availability data)
+
+_Subsequent Additions_
+	- Customer continues shopping, adding more items
+	- Each addition updates the cart immediately
+- **System Response**: Recalculates totals, checks inventory for each item
+
+**Step 3: Cart Management**
+	- Customer can view their cart at any time by clicking on "Cart" present on top
+	- See all items with images, quantities, and prices
+	- Can change quantities using + and - buttons
+	- Can remove items completely
+	- Can add special notes Stickers ("Please pack separately, Handle gently, breakable") 
+- **System Response**: Updates totals instantly, reserves inventory temporarily
+
+**Step 4: Cart Persistence**
+
+_For Guest Users (Not Logged In)_
+	- Cart stays active for 7 days
+	- If customer leaves and comes back (same device), cart is still there (in browser storage) 
+- **System Response**: Uses browser storage to remember cart
+
+_For Registered Users_
+	- Cart syncs across all devices (phone, laptop, tablet)
+	- Cart stays active for 30 days
+- **System Response**: Links cart to user account, enables multi-device access
+
+**Step 5: Cart Payment/Purchase **
+
+* **User Action**: Customer clicks "Proceed to Checkout" or similar button from the Cart Management screen.
+
+* **System Response**:
+    * Displays a consolidated "Checkout" page.
+    * **Validates Cart & Inventory**: Performs a final real-time check of all items in the cart against current inventory levels and prices. If any item is out of stock or its price has changed significantly since being added, the system notifies the customer.
+    * Presents shipping options (if applicable only for physical product not for Service) and prompts for shipping address.
+    * Presents payment method options.
+      
+
+* **User Action** (if applicable only for physical product not for Service) : 
+    * Enters shipping address (if not already saved).
+    * Selects a shipping method.
+
+* **Applying Discounts & Business Rules:**
+    * **System Action (Automatic Discounts):**
+        * **Seller-Initiated Sales/Discounts (e.g., "Sales are going on, seller had given discount on xyz product"):** The system automatically identifies any products in the cart that are part of an ongoing sale or have pre-configured discounts from the seller. This could be a percentage off, a fixed amount off, a "buy one get one" offer, or a quantity-based discount (as in "Scenario C: Bulk Pricing" from FLOW 3).
+        * **Behind the scenes**: For each eligible item, the system applies the most favorable discount rule. For example, if a T-shirt has both a general 10% sale and a "buy 10, get 15% off" rule, and the customer has 10 T-shirts, the 15% rule would be applied.
+        * **Impact on Cart**: The individual item prices in the cart are adjusted to reflect these automatic discounts, and a "Discounts Applied" line item might appear in the subtotal breakdown.
+    * **User Action (Manual Coupon/Promo Code):**
+        * Customer sees a dedicated field for "Coupon Code" or "Promo Code" on the checkout page.
+        * Enters a code (e.g., "SAVE20" from "Scenario A: During Payment/Purchase of cart discount Application" in FLOW 3).
+        * Clicks "Apply" button.
+	    * **System Action (Coupon Validation):**
+	        * **Behind the scenes**: System validates the entered coupon code:
+	            * Checks if the code is valid (not expired, correct format).
+	            * Checks if it applies to the current user (e.g., first-time user coupon).
+	            * Checks if it applies to the current items in the cart (e.g., "SAVE20" only for specific categories, minimum purchase amount).
+	            * Verifies if the coupon can be combined with other existing discounts.
+	        * **If valid and applicable**: Calculates the discount amount.
+	        * **If invalid or inapplicable**: Displays an error message to the customer (e.g., "Invalid code," "Minimum purchase not met").
+    * **System Response (Discount Application):**
+        * Updates the cart summary to clearly show:
+            * Subtotal (before discounts)
+            * Applied Discounts (itemized, e.g., "XYZ Product Sale: -$5.00," "Coupon SAVE20: -$10.00")
+            * Shipping Cost (if applicable)
+            * Tax (if applicable)
+            * **Grand Total (final amount to pay)**
+              
+
+* **User Action**:
+    * Selects a preferred payment method (e.g., Credit Card, Debit Card, Net Banking, UPI, Digital Wallet, Cash on Delivery).
+    * Enters payment details (if required, e.g., credit card number, expiry, CVV).
+
+* **System Action**:
+    * **Final Inventory Check**: Just before payment, performs one last rapid check to ensure all items are still in stock and prices are consistent. If not, the system prompts the customer for a decision (e.g., remove out-of-stock item, proceed with available items).
+    * **Service Availability Check**: (for Service only)  A rapid check to ensure the service is currently available for purchase and there are no system-wide limitations preventing activation. 
+    * **Payment Gateway Integration**: Encrypts and securely transmits payment details to the selected payment gateway.
+    * **Transaction Processing**: The payment gateway processes the transaction with the respective bank or financial institution.
+    * **Order Creation**: Upon successful payment authorization, the system:
+        * Creates a new "Order" record in the database, linking it to the buyer's account.
+        * Marks the reserved inventory as "sold" or "allocated."
+        * Updates the real-time inventory count for other buyers.
+        * Generates an Order ID.
+        * Triggers email/SMS notifications.
+        
+	* **System Response**:
+	    * **On successful payment**: Displays an "Order Confirmation" page with the Order ID, a summary of purchased items, total amount paid, estimated delivery date, and shipping details, redirect to delivery tracking page.
+	    * **On failed payment**: Displays an error message (e.g., "Payment failed, please try again," "Insufficient funds") and prompts the customer to try a different payment method or re-enter details.
+	    * 
+      
+  
+    * **Subscription/Service Activation**: Upon successful payment authorization, the system:
+        * Creates a new "Subscription" or "Service Order" record in the database, linking it to the buyer's account.
+        * **Activates the service/subscription**: This is the crucial difference. Instead of inventory, the system:
+            * Grants access to the service features (e.g., unlocks premium content, provides access to a dashboard, ).
+            * Sets up recurring billing (for subscriptions).
+            * Provision resources if necessary. Trigger other resource allocations.
+        * Generates a "Subscription ID" or "Service Order ID."
+        * Triggers welcome/confirmation emails/SMS notifications (e.g., "Welcome to our Premium Plan!", "Your website design package has been activated").
+        * **Updates Service Provider Records**: Notifies the internal systems or relevant service providers/teams about the new subscription/service purchase.
+          
+	    * **System Response**:
+		    * **On successful payment**: Displays a "Subscription/Service Confirmation" page with the ID, a summary of the activated service, total amount paid, and instructions on how to access/start using the service (e.g., "Go to your dashboard," "Your consultation is scheduled for...").
+		    * **On failed payment**: Displays an error message (e.g., "Payment failed, please try again," "Your card was declined") and prompts the customer to try a different payment method or re-enter details.  
+		      
+
+
+
+
+
+---
+
+### FLOW 3: Advanced Shopping Features
+
+#### What Happens: Customer uses smart features while shopping
+
+**Scenario A: During  Payment/Purchase of cart discount Application**
+	- Customer has a coupon code "SAVE20"
+	- Enters code in cart
+- **System Response**: Validates code, checks if it applies to current items, calculates discount, updates total
+
+~~**Scenario B: Recommendation Smart Recommendations**~~
+- ~~Customer adds pizza to cart~~
+- ~~System suggests drinks and desserts~~
+- ~~**System Response**: Analyzes what other customers bought together, shows relevant suggestions~~
+
+~~**Scenario C: Bulk Pricing**~~
+- ~~Customer adds 10 t-shirts to cart~~
+- ~~System automatically applies bulk discount (buy 10, get 15% off)~~
+- ~~**System Response**: Checks quantity rules, applies best available pricing~~
+
+**Scenario D: Save for Later**
+	- Customer likes an expensive item but not ready to buy
+	- Clicks "Save for Later"
+- **System Response**: Moves item to wishlist, keeps it available for future purchase
+
+---
+
+---
+
+
+### FLOW 4: Seller Onboarding & Product Setup
+#### What Happens: A seller wants to start selling online
+
+**Step 1: Seller Registration**
+
+- Seller visits the platform and clicks "Log In." 
+- **System Response**: Presents a login form with fields for Email Address/Username and Password.
+- Seller enters credentials and clicks "Submit.
+* **Behind the scenes**:
+        * System authenticates credentials against the Seller's database.
+        * ~~Checks for account status (active, locked, etc.).~~
+        * **If successful**:
+            * System retrieves user profile and associated data (e.g., ).
+            * Updates session state to logged-in.
+        * **If failed**:
+            * System provides an error message (e.g., "Invalid credentials," "Account locked").
+            * Offers options like "Forgot Password?"
+    * **System Response**:
+        * **On successful login**: Redirects to the homepage, previous page, or a personalized dashboard. Displays user's name/profile icon.
+        * **On failed login**: Stays on the login page with an error message.
+- **System Response**: Validate credentials and find  a unique seller profile and dashboard
+
+
+#### Step 2: Post-Login/Registration Experience
+
+- **On First Login**:
+    - **System Response**: Seller is guided through a setup wizard (add store logo, define categories, upload first product).
+        
+- **Returning Sellers Dashboard** :
+    - **System Response**:  Redirected to seller dashboard with tabs like:
+        - Orders
+        - Products
+        - Payments
+        - Reviews
+        - Promotions/Discounts
+            
+
+## FLOW 5: Seller Product Listing & Management
+
+### Scenario: A seller wants to upload and manage their products/services on the platform.
+
+---
+
+**Step 1**: Add New Product/Services
+**Seller Action**:
+- Clicks on “Add Product” button from dashboard.
+- **System Response**: Displays a Product Catalogs list if already created if not then show back page where seller can create new catalogue of products
+
+**Step 2: Creating Product Catalogues**
+ - **Seller Action**: Clicks on “Add Product Catalogues” Button
+ - **System Response**:   Display form to add new Catalogue 
+	- Seller decides what type of products to sell (food, jewellery, clothing, etc.)
+	- Creates separate catalogues for different product categories
+	- **Example**: A seller might create "Fresh Groceries" and "Homemade Snacks" as two different catalogues
+	- **System Response**: Generates unique catalogue IDs and management interfaces
+	  
+
+**Step 3: Adding Products** under catalogue. 
+- **Seller Action**:
+	- Clicks on “Add Product” button from management interfaces of catalogues.
+	  
+_Option A: Manual Product Entry_
+
+- Seller fills out product forms one by one.
+	- Product Name
+	- Product Category (dropdown or tags)
+	- Product Description
+	- Product Type (Physical / Digital-Service)
+	- Inventory Quantity (if Physical)
+	- Price (MRP and Sale Price)
+	- Upload Product Images (with cropping, drag-drop options)
+	- Shipping Options (if applicable)
+	- For food items: adds expiration dates, nutritional info
+	- For jewelry: adds materials, weight, dimensions
+	- For clothing: adds sizes, colors, materials
+	  
+* *Seller Submits**:
+- **System Response**: Validates information, Shows confirmation and product preview and creates product listings, 
+    
+
+_Option B: Bulk Upload via Excel_
+
+- Seller downloads our Excel template
+- Fills in hundreds of products in spreadsheet format
+- Uploads the Excel file to the system
+- **System Response**: Converts Excel data to our format, checks for errors, creates all products at once
+
+**Step 4: Getting Your Store Link**
+
+- System generates a unique shopping URL for each catalog
+- **Example**: "mystore.com/fresh-groceries" and "mystore.com/homemade-snacks"
+- Seller can share these links on social media, websites, or printed materials
+
+**What the Seller Sees**: A dashboard showing all their products, inventory levels
+
+
+**Step 5: Edit or Manage Existing Products
+
+**Seller Action**:
+- Navigates to “Lost of Products.”
+- Each product shows:
+    - Image, title, price, availability status
+    - “Edit,” “Pause,” “Delete,” “Duplicate” options
+        
+
+**Editing Flow**:
+
+- Seller clicks “Edit,” updates fields (e.g., price, stock, image).
+- Submits changes.
+    
+
+**System Response**:
+- Validates and applies updates.
+- Updates buyer-facing product data in real-time.
+    
+    
+
+**Step** 6: Inventory & Price Management
+
+**System Action**:
+- Inventory Management software will insure Product availability (In Stock / Out of Stock)
+        
+**System Response**:
+- Updates reflected in buyer-facing catalogue.  
+- Real-time inventory sync ensures buyers always see correct availability.
+    
+    
+
+
+**Step 7: Offer Promotions and Discounts
+
+**Seller Action**:
+- Clicks on “Create Discount”
+    
+- Chooses type:
+    
+    - % Off on Products/Service
+        
+    - Fixed amount off
+        
+    - Buy X Get Y Free
+        
+    - First-time buyer discount
+        
+
+**System Response**:
+
+- Applies rules to selected products.
+    
+- Automatically shown in buyer's cart as “Seller Discount”
+    
+
+
+
+**Step 8**: Order and Fulfillment Notifications 
+
+- Once a buyer places an order:
+    
+    - **System Action**:
+        
+        - Sends real-time notification to seller dashboard & email/SMS.
+            
+        - Order is shown in “Orders” tab with status “Pending Dispatch.”
+            
+
+**Seller Action**:
+- Packs the order, marks as “Shipped,” enters tracking info (if physical).
+- For services: Marks “Started” or “Completed.”
+    
+
+**System Response**:
+- Triggers buyer notification (e.g., “Your item has been shipped”).
+- Inventory for that item is decremented.
+    
+
+
+---
+## FLOW 6: Seller Management & Monitoring
+
+#### What Happens: Seller manages their business through the system
+
+**Daily Operations Flow:**
+
+**Morning Check:**
+
+- Seller logs into dashboard
+- Sees overnight cart additions and current inventory levels
+- **System Shows**: "15 people added your products to cart overnight", "Low stock alert: Only 3 chocolate cakes left"
+
+**Inventory Updates(Manfully):** (automated by nventory Management software )
+
+- Seller receives new stock
+- Updates quantities in the system
+- **System Response**: Makes products available again, notifies customers with items in "Save for Later"
+
+**Product Management:**
+
+- Seller wants to run a weekend sale
+- Sets discount prices for specific items
+- **System Response**: Updates all active carts with new pricing, shows discount to customers
+
+---
+
+
+
+## FLOW 7: System Intelligence & Automation
+
+#### What Happens: System works automatically to help everyone
+
+**Automated Inventory Management:**
+- When customer adds item to cart, system reserves it for 15 minutes
+- If customer doesn't proceed, item becomes available again
+- **System Response**: Prevents overselling while not holding inventory too long
+
+**Price Update Handling:**
+
+- Seller changes price of an item
+- System immediately updates all carts containing that item
+- Customers see updated price next time they view cart
+- **System Response**: Maintains price accuracy across all active carts
+
+**Cart Cleanup:**
+
+- System automatically removes expired carts
+- Guests' carts expire after 7 days
+- Registered users' carts expire after 30 days
+- **System Response**: Frees up system resources, maintains data cleanliness
+
+**Smart Validation:**
+
+- Before allowing checkout, system double-checks everything
+- Verifies inventory is still available
+- Confirms prices haven't changed
+- ~~Ensures items can be delivered to customer's location~~
+- **System Response**: Prevents failed orders and customer disappointment
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
